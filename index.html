@@ -3,290 +3,262 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Invoice - فواتير المحلات</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <style id="dynamicPageStyle">
-    @page { size: A4 portrait; margin: 10mm; }
-  </style>
+  <title>Smart Invoice</title>
+  <style id="dynamicPageStyle">@page { size: A4 portrait; margin: 10mm; }</style>
   <style>
-    :root { --primary:#4355B9; --bg:#F3F4F8; --card:#fff; --text:#1F2430; --muted:#667085; --border:#D9DFEE; --line:#9AA7C7; --danger:#C62828; --ok:#1E7E34; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Tahoma,Arial,sans-serif; background:var(--bg); color:var(--text); }
-    .app-shell { max-width:920px; margin:0 auto; min-height:100vh; background:var(--card); display:flex; flex-direction:column; }
-    .topbar { background:var(--primary); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
-    .topbar h1 { margin:0; font-size:16px; }
-    .btn { border:1px solid transparent; border-radius:8px; padding:7px 11px; font-size:12.5px; font-weight:700; cursor:pointer; background:var(--primary); color:#fff; }
-    .btn-light { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); }
-    .btn-outline { background:#fff; color:var(--primary); border-color:var(--border); }
-    .btn-success { background:var(--ok); }
-    .btn-danger { background:var(--danger); }
-    .btn-sm { padding:5px 8px; font-size:11.5px; }
-    .screen { display:none; padding:16px; flex:1; }
+    body { margin:0; font-family:Tahoma,Arial,sans-serif; background:#F3F4F8; color:#1F2430; }
+    .app { max-width:860px; margin:0 auto; min-height:100vh; background:#fff; }
+    .bar { background:#4355B9; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+    .screen { display:none; padding:16px; }
     .screen.active { display:block; }
-    .home-box { max-width:440px; margin:24px auto; display:flex; flex-direction:column; gap:12px; }
-    .home-btn { width:100%; padding:15px 18px; border-radius:12px; border:none; background:var(--primary); color:#fff; font-size:16px; font-weight:700; cursor:pointer; display:flex; justify-content:space-between; }
-    .stats-grid, .backup-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .stat-card { background:#F8F9FD; border:1px solid var(--border); border-radius:12px; padding:12px; text-align:right; cursor:pointer; }
-    .stat-label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
-    .stat-value { font-size:15px; font-weight:700; color:var(--primary); }
-    .meta-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; background:#F8F9FD; padding:10px; border:1px solid var(--border); border-radius:10px; }
-    .field label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; }
-    .field input, .field select, .add-item-bar input, .search-row input { width:100%; padding:7px 8px; border:1px solid var(--border); border-radius:7px; font-size:13px; background:#fff; }
-    .add-item-bar { display:grid; grid-template-columns:2.4fr .8fr .9fr auto; gap:8px; margin-bottom:10px; }
-    .invoice-sheet { border:1.5px solid var(--line); border-radius:6px; padding:12px; background:#fff; }
-    .sheet-header { display:grid; grid-template-columns:1.2fr 1fr 1.2fr; align-items:center; border-bottom:1.5px solid var(--line); padding-bottom:8px; margin-bottom:8px; font-size:13px; }
-    .sheet-title { text-align:center; font-size:18px; font-weight:700; color:var(--primary); }
-    .sheet-left { text-align:left; font-size:12px; }
-    table.ruled-table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    table.ruled-table th, table.ruled-table td { border:1px solid var(--line); padding:5px 6px; text-align:center; }
-    table.ruled-table th { background:#EEF1FC; color:var(--primary); }
-    table.ruled-table td.name-col { text-align:right; }
-    table.ruled-table td input { width:100%; border:none; background:transparent; outline:none; }
-    .sheet-total { display:flex; justify-content:space-between; margin-top:10px; padding-top:8px; border-top:1.5px solid var(--line); font-weight:700; }
-    .toolbar-bottom { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-top:12px; }
-    .size-hint { font-size:11.5px; color:var(--ok); font-weight:700; margin-right:auto; }
-    .inv-card { border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; background:#FAFBFD; }
-    .inv-meta { font-size:12px; color:var(--muted); }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
-    .modal-backdrop.open { display:flex; }
-    .modal-box { width:100%; max-width:420px; background:#fff; border-radius:12px; padding:16px; }
-    .modal-head, .filter-tabs { display:flex; justify-content:space-between; gap:6px; margin-bottom:10px; }
-    .toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%) translateY(80px); background:#1F2430; color:#fff; padding:9px 16px; border-radius:999px; font-size:12.5px; opacity:0; transition:.25s; z-index:80; }
-    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-    #printArea { display:none; }
+    .home-btn { width:100%; padding:15px; margin-bottom:10px; border:0; border-radius:10px; background:#4355B9; color:#fff; font-size:16px; font-weight:700; display:flex; justify-content:space-between; cursor:pointer; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+    .card { border:1px solid #D9DFEE; background:#F8F9FD; border-radius:10px; padding:12px; text-align:right; cursor:pointer; }
+    .btn { border:1px solid #D9DFEE; background:#fff; color:#4355B9; padding:8px 12px; border-radius:8px; font-weight:700; cursor:pointer; }
+    .btn-main { background:#4355B9; color:#fff; border-color:#4355B9; }
+    .btn-ok { background:#1E7E34; color:#fff; border-color:#1E7E34; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+    th, td { border:1px solid #9AA7C7; padding:6px; text-align:center; }
+    th { background:#EEF1FC; }
+    input, select { width:100%; padding:7px; border:1px solid #D9DFEE; border-radius:7px; box-sizing:border-box; }
     @media print {
-      body * { visibility:hidden; }
-      #printArea, #printArea * { visibility:visible; }
-      #printArea { display:block !important; position:absolute; inset:0; }
-      .print-sheet { border:1.2px solid #000; padding:8px 10px; margin:0 auto; }
-      .print-sheet.size-a4 { max-width:190mm; font-size:12px; }
-      .print-sheet.size-a5 { max-width:136mm; font-size:10.5px; }
-      .print-sheet table { width:100%; border-collapse:collapse; }
-      .print-sheet th, .print-sheet td { border:1px solid #000; padding:4px 5px; text-align:center; }
-      .print-sheet td.name-col { text-align:right; }
-    }
-    @media (max-width:680px) {
-      .meta-grid { grid-template-columns:1fr 1fr; }
-      .add-item-bar { grid-template-columns:1fr 1fr; }
-      .sheet-header { grid-template-columns:1fr; gap:4px; text-align:center; }
-      .sheet-left { text-align:center; }
+      .no-print { display:none !important; }
+      body { background:#fff; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <h1 id="screenTitle">Smart Invoice</h1>
-      <button type="button" class="btn btn-light btn-sm" id="backHomeBtn" onclick="showScreen('home')" style="display:none;">الرئيسية</button>
-    </header>
+  <div class="app">
+    <div class="bar no-print">
+      <strong id="title">Smart Invoice</strong>
+      <button type="button" class="btn" id="homeBtn" style="display:none;" onclick="go('home')">الرئيسية</button>
+    </div>
 
-    <section id="screen-home" class="screen active">
-      <div class="home-box">
-        <button type="button" class="home-btn" onclick="newInvoice()"><span>إضافة فاتورة</span><span>+</span></button>
-        <button type="button" class="home-btn" onclick="showScreen('invoices')"><span>عرض الفواتير</span><span>☰</span></button>
-        <button type="button" class="home-btn" onclick="showScreen('items')"><span>بحث الأصناف</span><span>🔍</span></button>
-        <div class="stats-grid">
-          <button type="button" class="stat-card" onclick="openSummaryModal('all')">
-            <span class="stat-label">إجمالي الفواتير</span>
-            <span class="stat-value" id="statTotal">0.00</span>
-          </button>
-          <button type="button" class="stat-card" onclick="openSummaryModal('all')">
-            <span class="stat-label">عدد الفواتير والأصناف</span>
-            <span class="stat-value" id="statCount">0 فاتورة · 0 صنف</span>
-          </button>
-        </div>
-        <div class="backup-grid">
-          <button type="button" class="btn btn-outline" onclick="backupToEmail()">📧 نسخة احتياطية للإيميل</button>
-          <label class="btn btn-outline" style="text-align:center;">🔄 استعادة نسخة<input type="file" accept=".json" onchange="restoreBackup(event)" hidden /></label>
-        </div>
-      </div>
-    </section>
+    <div id="home" class="screen active">
+      <button type="button" class="home-btn" onclick="newInv()"><span>إضافة فاتورة</span><span>+</span></button>
+      <button type="button" class="home-btn" onclick="go('list')"><span>عرض الفواتير</span><span>☰</span></button>
+      <button type="button" class="home-btn" onclick="go('search')"><span>بحث الأصناف</span><span>🔍</span></button>
 
-    <section id="screen-editor" class="screen">
-      <div class="meta-grid">
-        <div class="field"><label>اسم العميل</label><input type="text" id="invCustomer" /></div>
-        <div class="field"><label>رقم الفاتورة</label><input type="text" id="invNumber" /></div>
-        <div class="field"><label>التاريخ</label><input type="date" id="invDate" /></div>
-        <div class="field">
-          <label>مقاس الطباعة</label>
-          <select id="paperSize" onchange="applyPaperSize()"><option value="A4">A4</option><option value="A5">A5</option></select>
-        </div>
+      <div class="grid2">
+        <button type="button" class="card" onclick="showSummary()">
+          <div>إجمالي الفواتير</div>
+          <strong id="sumTotal">0.00</strong>
+        </button>
+        <button type="button" class="card" onclick="showSummary()">
+          <div>عدد الفواتير والأصناف</div>
+          <strong id="sumCount">0 فاتورة · 0 صنف</strong>
+        </button>
       </div>
-      <div class="add-item-bar">
-        <input type="text" id="quickName" placeholder="اسم الصنف" onkeydown="if(event.key==='Enter') addQuickItem()" />
-        <input type="number" id="quickQty" placeholder="الكمية" step="any" onkeydown="if(event.key==='Enter') addQuickItem()" />
-        <input type="number" id="quickPrice" placeholder="السعر" step="any" onkeydown="if(event.key==='Enter') addQuickItem()" />
-        <button type="button" class="btn" onclick="addQuickItem()">إضافة +</button>
-      </div>
-      <div class="invoice-sheet">
-        <div class="sheet-header">
-          <div><strong>العميل:</strong> <span id="previewCustomer">—</span></div>
-          <div class="sheet-title">فاتورة</div>
-          <div class="sheet-left"><div><strong>رقم:</strong> <span id="previewNumber">—</span></div><div><strong>التاريخ:</strong> <span id="previewDate">—</span></div></div>
-        </div>
-        <table class="ruled-table">
-          <thead><tr><th style="width:52px;">مسلسل</th><th>الأصناف</th><th style="width:82px;">الكمية</th><th style="width:92px;">السعر</th><th style="width:102px;">الجملة</th><th style="width:46px;">حذف</th></tr></thead>
-          <tbody id="itemsTbody"></tbody>
-        </table>
-        <div class="sheet-total"><span>الإجمالي الكلي</span><span id="grandTotal">0.00</span></div>
-      </div>
-      <div class="toolbar-bottom">
-        <button type="button" class="btn btn-success" onclick="saveInvoice()">💾 حفظ</button>
-        <button type="button" class="btn" onclick="printCurrentInvoice()">🖨️ طباعة</button>
-        <button type="button" class="btn btn-outline" onclick="openStandalonePrint()">🗗 صفحة طباعة</button>
-        <button type="button" class="btn btn-outline" onclick="exportPDF()">📄 PDF</button>
-        <button type="button" class="btn btn-outline" onclick="copyInvoiceText()">📋 نسخ</button>
-        <span class="size-hint" id="sizeHint">مقاس الطباعة: A4</span>
-      </div>
-    </section>
 
-    <section id="screen-invoices" class="screen">
-      <div class="search-row"><input type="text" id="invoiceSearch" placeholder="ابحث برقم الفاتورة أو اسم العميل أو التاريخ..." oninput="renderInvoicesList()" /></div>
-      <div id="invoicesList"></div>
-    </section>
-
-    <section id="screen-items" class="screen">
-      <div class="search-row"><input type="text" id="itemSearch" placeholder="ابحث باسم الصنف في كل الفواتير..." oninput="renderItemsSearch()" /></div>
-      <div id="itemsSearchResults"></div>
-    </section>
-  </div>
-
-  <div id="summaryModal" class="modal-backdrop" onclick="if(event.target===this) closeSummaryModal()">
-    <div class="modal-box">
-      <div class="modal-head"><strong>ملخص الفواتير</strong><button type="button" class="btn btn-outline btn-sm" onclick="closeSummaryModal()">✕</button></div>
-      <div class="filter-tabs">
-        <button type="button" class="btn btn-sm" id="tab-all" onclick="renderSummary('all')">الكل</button>
-        <button type="button" class="btn btn-outline btn-sm" id="tab-month" onclick="renderSummary('month')">هذا الشهر</button>
-        <button type="button" class="btn btn-outline btn-sm" id="tab-today" onclick="renderSummary('today')">اليوم</button>
+      <div class="grid2">
+        <button type="button" class="btn" onclick="backupMail()">نسخة احتياطية للإيميل</button>
+        <label class="btn" style="text-align:center;">استعادة نسخة<input type="file" accept=".json" hidden onchange="restoreFile(event)"></label>
       </div>
-      <div id="summaryContent" style="font-size:13.5px;line-height:1.9;"></div>
+    </div>
+
+    <div id="editor" class="screen">
+      <div class="grid2 no-print">
+        <input id="cust" placeholder="اسم العميل">
+        <input id="num" placeholder="رقم الفاتورة">
+        <input id="dt" type="date">
+        <select id="sz" onchange="setSize()">
+          <option value="A4">A4</option>
+          <option value="A5">A5</option>
+        </select>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:12px;border-bottom:1.5px solid #9AA7C7;padding-bottom:6px;">
+        <div>العميل: <strong id="pCust">—</strong></div>
+        <strong>فاتورة</strong>
+        <div>رقم: <strong id="pNum">—</strong> | <span id="pDt">—</span></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>مسلسل</th><th>الأصناف</th><th>الكمية</th><th>السعر</th><th>الجملة</th><th class="no-print">حذف</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:700;">
+        <span>الإجمالي الكلي</span>
+        <span id="grand">0.00</span>
+      </div>
+
+      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        <button type="button" class="btn" onclick="addRow()">+ سطر</button>
+        <button type="button" class="btn btn-ok" onclick="saveInv()">حفظ</button>
+        <button type="button" class="btn btn-main" onclick="printInv()">طباعة</button>
+        <button type="button" class="btn" onclick="copyInv()">نسخ</button>
+      </div>
+    </div>
+
+    <div id="list" class="screen">
+      <input id="qList" placeholder="ابحث بالاسم أو الرقم..." oninput="drawList()">
+      <div id="listBox" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="search" class="screen">
+      <input id="qItem" placeholder="ابحث باسم الصنف..." oninput="drawSearch()">
+      <div id="searchBox" style="margin-top:10px;"></div>
     </div>
   </div>
 
-  <div id="printArea"></div>
-  <div id="toast" class="toast"></div>
-
   <script>
-    const STORAGE_KEY = 'smart_invoice_data_v1';
-    let currentEditingId = null, currentItems = [];
-    const SEED = [
-      { id:'s1', number:'1001', customer:'شركة النور للتجارة', date:new Date().toISOString().slice(0,10), items:[{name:'دفتر سلك 200 ورقة',qty:10,price:35},{name:'أقلام جاف أزرق',qty:5,price:60}] },
-      { id:'s2', number:'1002', customer:'مكتبة السلام', date:new Date().toISOString().slice(0,10), items:[{name:'ورق تصوير A4 كرتونة',qty:2,price:950}] }
-    ];
-    const loadInvoices = () => {
-      const r = localStorage.getItem(STORAGE_KEY);
-      if (!r) { localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED)); return [...SEED]; }
-      try { const p = JSON.parse(r); return Array.isArray(p) ? p : []; } catch { return []; }
-    };
-    const saveInvoicesStorage = list => { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); updateHomeStats(); };
-    const showToast = msg => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.remove('show'), 2200); };
-    const calcTotal = items => (items || []).reduce((s, i) => s + (Number(i.qty)||0)*(Number(i.price)||0), 0);
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const KEY = 'smart_invoice_clean_v1';
+    let rows = [];
+    let editId = null;
 
-    function showScreen(name) {
+    function getAll() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+    }
+    function setAll(arr) {
+      try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch {}
+      refreshStats();
+    }
+    function invTotal(items) {
+      return (items || []).reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.price) || 0), 0);
+    }
+    function refreshStats() {
+      const all = getAll();
+      const total = all.reduce((s, x) => s + invTotal(x.items), 0);
+      const items = all.reduce((s, x) => s + (x.items || []).filter(r => (r.name || '').trim()).length, 0);
+      document.getElementById('sumTotal').textContent = total.toFixed(2);
+      document.getElementById('sumCount').textContent = all.length + ' فاتورة · ' + items + ' صنف';
+    }
+    function go(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById('screen-' + name).classList.add('active');
-      document.getElementById('backHomeBtn').style.display = name === 'home' ? 'none' : 'inline-flex';
-      document.getElementById('screenTitle').textContent = ({home:'Smart Invoice',editor:'إضافة / تعديل فاتورة',invoices:'عرض الفواتير',items:'بحث الأصناف'})[name];
-      if (name === 'home') updateHomeStats();
-      if (name === 'invoices') renderInvoicesList();
-      if (name === 'items') renderItemsSearch();
+      document.getElementById(id).classList.add('active');
+      document.getElementById('homeBtn').style.display = id === 'home' ? 'none' : 'inline-block';
+      if (id === 'home') refreshStats();
+      if (id === 'list') drawList();
+      if (id === 'search') drawSearch();
     }
-    function updateHomeStats() {
-      const list = loadInvoices();
-      const total = list.reduce((s, inv) => s + calcTotal(inv.items), 0);
-      const items = list.reduce((s, inv) => s + (inv.items||[]).filter(i => (i.name||'').trim()).length, 0);
-      document.getElementById('statTotal').textContent = total.toFixed(2);
-      document.getElementById('statCount').textContent = `${list.length} فاتورة · ${items} صنف`;
+    function newInv() {
+      editId = null;
+      rows = [{ name: '', qty: '', price: '' }];
+      document.getElementById('cust').value = '';
+      document.getElementById('num').value = String(1001 + getAll().length);
+      document.getElementById('dt').value = new Date().toISOString().slice(0, 10);
+      syncHead(); drawRows(); go('editor');
     }
-    function newInvoice() {
-      currentEditingId = null;
-      currentItems = [{name:'',qty:'',price:''}];
-      document.getElementById('invCustomer').value = '';
-      document.getElementById('invNumber').value = String(1001 + loadInvoices().length);
-      document.getElementById('invDate').value = new Date().toISOString().slice(0,10);
-      syncHeaderPreview(); renderItemsTable(); applyPaperSize(); showScreen('editor');
+    function syncHead() {
+      document.getElementById('pCust').textContent = document.getElementById('cust').value || '—';
+      document.getElementById('pNum').textContent = document.getElementById('num').value || '—';
+      document.getElementById('pDt').textContent = document.getElementById('dt').value || '—';
     }
-    function openInvoiceForEdit(id, autoPrint=false) {
-      const inv = loadInvoices().find(x => x.id === id); if (!inv) return;
-      currentEditingId = inv.id;
-      currentItems = (inv.items||[]).length ? inv.items.map(x => ({...x})) : [{name:'',qty:'',price:''}];
-      document.getElementById('invCustomer').value = inv.customer || '';
-      document.getElementById('invNumber').value = inv.number || '';
-      document.getElementById('invDate').value = inv.date || '';
-      syncHeaderPreview(); renderItemsTable(); applyPaperSize(); showScreen('editor');
-      if (autoPrint) printCurrentInvoice();
-    }
-    ['invCustomer','invNumber','invDate'].forEach(id => document.getElementById(id).addEventListener('input', syncHeaderPreview));
-    function syncHeaderPreview() {
-      document.getElementById('previewCustomer').textContent = document.getElementById('invCustomer').value || '—';
-      document.getElementById('previewNumber').textContent = document.getElementById('invNumber').value || '—';
-      document.getElementById('previewDate').textContent = document.getElementById('invDate').value || '—';
-    }
-    function addQuickItem() {
-      const n = document.getElementById('quickName'), q = document.getElementById('quickQty'), p = document.getElementById('quickPrice');
-      if (!n.value.trim()) { showToast('اكتب اسم الصنف'); n.focus(); return; }
-      if (currentItems.length === 1 && !currentItems[0].name && !currentItems[0].qty && !currentItems[0].price) currentItems = [];
-      currentItems.push({ name:n.value.trim(), qty:parseFloat(q.value)||1, price:parseFloat(p.value)||0 });
-      n.value=''; q.value=''; p.value=''; n.focus(); renderItemsTable();
-    }
-    function renderItemsTable() {
-      const tb = document.getElementById('itemsTbody'); tb.innerHTML = '';
-      currentItems.forEach((it, idx) => {
+    ['cust', 'num', 'dt'].forEach(id => document.getElementById(id).addEventListener('input', syncHead));
+    function addRow() { rows.push({ name: '', qty: '', price: '' }); drawRows(); }
+    function delRow(i) { rows.splice(i, 1); if (!rows.length) rows = [{ name: '', qty: '', price: '' }]; drawRows(); }
+    function drawRows() {
+      const tb = document.getElementById('rows');
+      tb.innerHTML = '';
+      rows.forEach((r, i) => {
+        const line = (Number(r.qty) || 0) * (Number(r.price) || 0);
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${idx+1}</td><td class="name-col"><input value="${esc(it.name)}" oninput="updateItem(${idx},'name',this.value)" /></td>
-          <td><input type="number" step="any" value="${it.qty}" oninput="updateItem(${idx},'qty',this.value)" /></td>
-          <td><input type="number" step="any" value="${it.price}" oninput="updateItem(${idx},'price',this.value)" /></td>
-          <td id="lt-${idx}">${((Number(it.qty)||0)*(Number(it.price)||0)).toFixed(2)}</td>
-          <td><button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${idx})">✕</button></td>`;
+        tr.innerHTML =
+          '<td>' + (i + 1) + '</td>' +
+          '<td><input value="' + (r.name || '').replace(/"/g, '&quot;') + '" oninput="rows[' + i + '].name=this.value"></td>' +
+          '<td><input type="number" step="any" value="' + (r.qty ?? '') + '" oninput="rows[' + i + '].qty=this.value;calc()"></td>' +
+          '<td><input type="number" step="any" value="' + (r.price ?? '') + '" oninput="rows[' + i + '].price=this.value;calc()"></td>' +
+          '<td class="lt">' + line.toFixed(2) + '</td>' +
+          '<td class="no-print"><button type="button" class="btn" onclick="delRow(' + i + ')">✕</button></td>';
         tb.appendChild(tr);
       });
-      document.getElementById('grandTotal').textContent = calcTotal(currentItems).toFixed(2);
+      calc();
     }
-    function updateItem(idx, k, v) {
-      currentItems[idx][k] = v;
-      const el = document.getElementById('lt-'+idx);
-      if (el) el.textContent = ((Number(currentItems[idx].qty)||0)*(Number(currentItems[idx].price)||0)).toFixed(2);
-      document.getElementById('grandTotal').textContent = calcTotal(currentItems).toFixed(2);
+    function calc() {
+      let sum = 0;
+      document.querySelectorAll('#rows tr').forEach((tr, i) => {
+        const r = rows[i] || {};
+        const line = (Number(r.qty) || 0) * (Number(r.price) || 0);
+        sum += line;
+        const c = tr.querySelector('.lt');
+        if (c) c.textContent = line.toFixed(2);
+      });
+      document.getElementById('grand').textContent = sum.toFixed(2);
     }
-    function removeItem(idx) { currentItems.splice(idx,1); if (!currentItems.length) currentItems=[{name:'',qty:'',price:''}]; renderItemsTable(); }
-    const getFilledItems = () => currentItems.filter(i => String(i.name||'').trim() || (Number(i.qty)||0)>0 || (Number(i.price)||0)>0);
-    function saveInvoice() {
-      const customer = document.getElementById('invCustomer').value.trim() || 'عميل نقدي';
-      const number = document.getElementById('invNumber').value.trim() || String(Date.now()).slice(-4);
-      const date = document.getElementById('invDate').value || new Date().toISOString().slice(0,10);
-      const items = getFilledItems().map(i => ({ name:String(i.name||'').trim()||'صنف', qty:Number(i.qty)||0, price:Number(i.price)||0 }));
-      const list = loadInvoices();
-      if (currentEditingId) { const idx = list.findIndex(x=>x.id===currentEditingId); if (idx>-1) list[idx]={id:currentEditingId,customer,number,date,items}; }
-      else { currentEditingId='inv-'+Date.now(); list.unshift({id:currentEditingId,customer,number,date,items}); }
-      saveInvoicesStorage(list); showToast('تم حفظ الفاتورة');
+    function saveInv() {
+      const items = rows.filter(r => (r.name || '').trim() || Number(r.qty) || Number(r.price));
+      const obj = {
+        id: editId || ('inv-' + Date.now()),
+        customer: document.getElementById('cust').value.trim() || 'عميل نقدي',
+        number: document.getElementById('num').value.trim() || '1',
+        date: document.getElementById('dt').value || new Date().toISOString().slice(0, 10),
+        items
+      };
+      const all = getAll();
+      const idx = all.findIndex(x => x.id === obj.id);
+      if (idx > -1) all[idx] = obj; else all.unshift(obj);
+      editId = obj.id;
+      setAll(all);
+      alert('تم حفظ الفاتورة');
     }
-    function applyPaperSize() {
-      const size = document.getElementById('paperSize').value;
-      document.getElementById('dynamicPageStyle').textContent = size==='A5' ? '@page{size:A5 portrait;margin:6mm;}' : '@page{size:A4 portrait;margin:10mm;}';
-      document.getElementById('sizeHint').textContent = size==='A5' ? 'تم ضبط الطباعة على مقاس A5' : 'مقاس الطباعة: A4';
+    function setSize() {
+      const s = document.getElementById('sz').value;
+      document.getElementById('dynamicPageStyle').textContent =
+        s === 'A5' ? '@page { size: A5 portrait; margin: 6mm; }' : '@page { size: A4 portrait; margin: 10mm; }';
     }
-    function buildPrintHtml(sizeClass) {
-      const customer = document.getElementById('invCustomer').value.trim() || '—';
-      const number = document.getElementById('invNumber').value.trim() || '—';
-      const date = document.getElementById('invDate').value || '—';
-      const filled = getFilledItems();
-      const rows = filled.length ? filled.map((i,idx)=>`<tr><td>${idx+1}</td><td class="name-col">${esc(i.name||'صنف')}</td><td>${Number(i.qty)||0}</td><td>${(Number(i.price)||0).toFixed(2)}</td><td>${((Number(i.qty)||0)*(Number(i.price)||0)).toFixed(2)}</td></tr>`).join('') : '<tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>';
-      return `<div class="print-sheet ${sizeClass}" dir="rtl"><div style="display:flex;justify-content:space-between;border-bottom:1.2px solid #000;padding-bottom:6px;margin-bottom:8px;"><div><strong>العميل:</strong> ${esc(customer)}</div><div style="font-weight:700;">فاتورة</div><div style="text-align:left;"><div><strong>رقم:</strong> ${esc(number)}</div><div><strong>التاريخ:</strong> ${esc(date)}</div></div></div><table><thead><tr><th>مسلسل</th><th>الأصناف</th><th>الكمية</th><th>السعر</th><th>الجملة</th></tr></thead><tbody>${rows}</tbody></table><div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:6px;border-top:1.2px solid #000;font-weight:700;"><span>الإجمالي الكلي</span><span>${calcTotal(filled).toFixed(2)}</span></div></div>`;
+    function printInv() { setSize(); window.print(); }
+    function copyInv() {
+      const items = rows.filter(r => (r.name || '').trim());
+      const txt = 'فاتورة #' + document.getElementById('num').value + '\n' +
+        items.map((r, i) => (i + 1) + '. ' + r.name + ' = ' + ((Number(r.qty) || 0) * (Number(r.price) || 0)).toFixed(2)).join('\n') +
+        '\nالإجمالي: ' + invTotal(items).toFixed(2);
+      navigator.clipboard?.writeText(txt);
+      alert('تم النسخ');
     }
-    function printCurrentInvoice() {
-      applyPaperSize();
-      const size = document.getElementById('paperSize').value;
-      document.getElementById('printArea').innerHTML = buildPrintHtml(size==='A5'?'size-a5':'size-a4');
-      try { window.print(); } catch { openStandalonePrint(); }
+    function drawList() {
+      const q = (document.getElementById('qList').value || '').trim().toLowerCase();
+      const all = getAll().filter(x => !q || String(x.number).toLowerCase().includes(q) || String(x.customer).toLowerCase().includes(q));
+      document.getElementById('listBox').innerHTML = all.map(x =>
+        '<div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<div><strong>#' + x.number + ' — ' + x.customer + '</strong><div>' + x.date + ' · ' + invTotal(x.items).toFixed(2) + '</div></div>' +
+        '<button type="button" class="btn" onclick="openInv(\'' + x.id + '\')">فتح</button></div>'
+      ).join('') || 'لا توجد فواتير';
     }
-    function openStandalonePrint() {
-      applyPaperSize();
-      const size = document.getElementById('paperSize').value;
-      const win = window.open('', '_blank');
-      if (!win) { showToast('اسمح بالنوافذ المنبثقة أو استخدم PDF'); return; }
-      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>@page{size:${size==='A5'?'A5 portrait;margin:6mm':'A4 portrait;margin:10mm'};}body{font-family:Tahoma,Arial,sans-serif;padding:12px;}.print-sheet{border:1.2px solid #000;padding:10px;margin:0 auto;}.size-a4{max-width:190mm;}.size-a5{max-width:136mm;font-size:11px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:4px 6px;text-align:center;}td.name-col{text-align:right;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print" style="text-align:center;margin-bottom:10px;"><button onclick="window.print()">اطبع الآن (${size})</button></div>${buildPrintHtml(size==='A5'?'size-a5':'size-a4')}</body></html>`);
-      win.document.close();
+    function openInv(id) {
+      const x = getAll().find(i => i.id === id);
+      if (!x) return;
+      editId = x.id;
+      rows = x.items.length ? x.items.map(r => ({ ...r })) : [{ name: '', qty: '', price: '' }];
+      document.getElementById('cust').value = x.customer || '';
+      document.getElementById('num').value = x.number || '';
+      document.getElementById('dt').value = x.date || '';
+      syncHead(); drawRows(); go('editor');
     }
-    function exportPDF() {
-      const size = document.getElementById('paperSize').value;
+    function drawSearch() {
+      const q = (document.getElementById('qItem').value || '').trim().toLowerCase();
+      const out = [];
+      getAll().forEach(x => (x.items || []).forEach(r => {
+        if (!q || String(r.name || '').toLowerCase().includes(q)) out.push(x.number + ' · ' + r.name + ' (' + (r.qty || 0) + ')');
+      }));
+      document.getElementById('searchBox').innerHTML = out.join('<br>') || 'لا توجد أصناف';
+    }
+    function showSummary() {
+      const all = getAll();
+      alert('عدد الفواتير: ' + all.length + '\nالإجمالي: ' + all.reduce((s, x) => s + invTotal(x.items), 0).toFixed(2));
+    }
+    function backupMail() {
+      const all = getAll();
+      const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'invoices-backup.json';
+      a.click();
+      location.href = 'mailto:?subject=' + encodeURIComponent('نسخة احتياطية فواتير') + '&body=' + encodeURIComponent('عدد الفواتير: ' + all.length);
+    }
+    function restoreFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = ev => {
+        try { const d = JSON.parse(ev.target.result); if (Array.isArray(d)) { setAll(d); alert('تمت الاستعادة'); } }
+        catch { alert('ملف غير صالح'); }
+      };
+      fr.readAsText(f);
+    }
+    refreshStats();
+  </script>
+</body>
+</html>
