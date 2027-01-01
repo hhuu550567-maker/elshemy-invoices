@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rt<!doctype html>
+<!doctype html><html lang="ar<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
@@ -8,303 +8,340 @@
   <title>الشيمي جروب - فواتير</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    :root { --petrol: #0f4c5c; --orange: #f97316; --line: #333; --bg: #f4f6f8; }
+    :root { --petrol: #0f4c5c; --orange: #ea580c; --bg: #f3f5f7; --border: #1f2937; }
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #111; padding: 12px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
-    button, input, select { padding: 7px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 13px; background: #fff; }
-    button { cursor: pointer; font-weight: bold; }
-    .btn-primary { background: var(--petrol); color: #fff; border-color: var(--petrol); }
-    .btn-orange { background: var(--orange); color: #fff; border-color: var(--orange); }
-    .sheet { background: #fff; margin: 0 auto; padding: 14px; border: 2px solid var(--petrol); border-radius: 8px; max-width: 210mm; }
-    .sheet.a5 { max-width: 148mm; padding: 10px; font-size: 12px; }
-    .top-bar { height: 6px; background: linear-gradient(90deg, var(--orange), var(--petrol)); margin: -14px -14px 10px; border-radius: 6px 6px 0 0; }
-    .brand { text-align: center; font-size: 20px; font-weight: bold; color: var(--petrol); margin-bottom: 8px; }
-    .meta { display: flex; gap: 10px; margin-bottom: 10px; }
-    .meta label { flex: 1; display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 13px; }
-    .meta input { flex: 1; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; height: 28px; }
-    th { background: #eef3f6; color: var(--petrol); }
-    td input { width: 100%; border: none; background: transparent; padding: 2px; font-size: 13px; text-align: center; }
-    td.item-col input { text-align: right; }
-    .total-row td { font-weight: bold; background: #fafafa; }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .saved-box { max-width: 210mm; margin: 14px auto 0; background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }
-    .saved-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; gap: 8px; font-size: 13px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 99; }
-    .modal { background: #fff; padding: 16px; border-radius: 10px; width: 100%; max-width: 400px; }
-    .modal h3 { margin: 0 0 10px; color: var(--petrol); }
-    .modal-row { display: flex; flex-direction: column; gap: 8px; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .toolbar, .actions, .saved-box, .no-print { display: none !important; }
-      .sheet { border: none; border-radius: 0; padding: 0; max-width: 100% !important; }
-      .top-bar { margin: 0 0 8px; border-radius: 0; }
+    body { margin: 0; padding: 10px; background: var(--bg); color: #111827; direction: rtl; }
+
+    .toolbar {
+      max-width: 820px;
+      margin: 0 auto 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
+    button {
+      padding: 9px 8px;
+      border: 0;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--petrol); color: #fff; }
+    .btn-accent { background: var(--orange); color: #fff; }
+    .btn-soft { background: #e5e7eb; color: #111827; }
+
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      border: 2px solid var(--petrol);
+      border-top: 5px solid var(--orange);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .brand {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--petrol);
+      margin-bottom: 10px;
+    }
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .meta-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #f8fafc;
+    }
+    .meta-box label {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      color: var(--petrol);
+    }
+    .meta-box input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      outline: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      direction: rtl;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    th { background: #eef2f6; color: var(--petrol); font-weight: 800; }
+    th.col-no, td.col-no { width: 42px; }
+    th.col-item, td.col-item { width: 38%; text-align: right; }
+    th.col-qty, td.col-qty { width: 15%; }
+    th.col-price, td.col-price { width: 18%; }
+    th.col-total, td.col-total { width: 19%; font-weight: 700; background: #fafafa; }
+
+    td input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+    }
+    td.col-item input { text-align: right; }
+    .grand-label { text-align: right; padding-right: 10px; font-weight: 800; background: #f8fafc; }
+    .grand-val { font-weight: 800; color: var(--petrol); background: #fff7ed; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .saved-box {
+      max-width: 820px;
+      margin: 12px auto 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .saved-box input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .inv-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 6px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 13px;
+      gap: 6px;
+    }
+
+    @media print {
+      .toolbar, .actions, .saved-box { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .sheet { border: 1px solid #000; border-top: 3px solid #000; max-width: 100%; }
+    }
+    body.print-a5 .sheet { max-width: 148mm; }
   </style>
 </head>
 <body>
   <div class="toolbar">
     <button class="btn-primary" onclick="newInvoice()">فاتورة جديدة</button>
-    <button onclick="saveInvoice()">حفظ</button>
-    <button onclick="setSize('a4')" id="btnA4">طباعة A4</button>
-    <button onclick="setSize('a5')" id="btnA5">طباعة A5</button>
-    <button onclick="window.print()">طباعة</button>
-    <button class="btn-orange" onclick="shareWhatsAppPDF()">واتساب PDF</button>
-    <button onclick="openBackup()">نسخ احتياطي (إيميل)</button>
+    <button class="btn-primary" onclick="saveInvoice()">حفظ</button>
+    <button class="btn-soft" onclick="printSheet('a4')">طباعة A4</button>
+    <button class="btn-soft" onclick="printSheet('a5')">طباعة A5</button>
+    <button class="btn-accent" onclick="exportPDF()">PDF واتساب</button>
+    <button class="btn-soft" onclick="openBackup()">نسخ احتياطي</button>
   </div>
 
-  <div class="sheet" id="sheet">
-    <div class="top-bar"></div>
+  <div class="sheet" id="invoiceSheet">
     <div class="brand">الشيمي جروب</div>
-    <div class="meta">
-      <label>رقم الفاتورة <input id="invNo" placeholder="مثال: 101" /></label>
-      <label>اسم العميل <input id="custName" placeholder="اكتب اسم العميل" /></label>
+
+    <div class="meta-row">
+      <div class="meta-box">
+        <label for="customerName">اسم العميل:</label>
+        <input id="customerName" type="text" placeholder="اكتب اسم العميل" />
+      </div>
+      <div class="meta-box">
+        <label for="invoiceNo">رقم الفاتورة:</label>
+        <input id="invoiceNo" type="text" placeholder="مثال: 101" />
+      </div>
     </div>
 
     <table>
       <thead>
         <tr>
-          <th style="width:46px">م</th>
-          <th>الصنف</th>
-          <th style="width:76px">الكمية</th>
-          <th style="width:92px">السعر</th>
-          <th style="width:105px">الإجمالي</th>
+          <th class="col-no">م</th>
+          <th class="col-item">الصنف</th>
+          <th class="col-qty">الكمية</th>
+          <th class="col-price">السعر</th>
+          <th class="col-total">الإجمالي</th>
         </tr>
       </thead>
-      <tbody id="rows"></tbody>
+      <tbody id="itemsBody"></tbody>
       <tfoot>
-        <tr class="total-row">
-          <td colspan="4">الإجمالي الكلي</td>
-          <td id="grandTotal">0</td>
+        <tr>
+          <td colspan="4" class="grand-label">الإجمالي الكلي</td>
+          <td class="grand-val" id="grandTotal">0</td>
         </tr>
       </tfoot>
     </table>
 
     <div class="actions">
-      <button class="btn-primary" onclick="addRow()">+ إضافة</button>
-      <button onclick="fillTo25()">إكمال إلى 25 صف</button>
+      <button class="btn-primary" onclick="addRow()">+ إضافة صف</button>
+      <button class="btn-soft" onclick="fillTo25()">إكمال إلى 25 صف</button>
     </div>
   </div>
 
   <div class="saved-box">
-    <div style="display:flex;gap:8px;margin-bottom:8px;">
-      <input id="searchBox" placeholder="بحث برقم الفاتورة أو اسم العميل..." oninput="renderSaved()" style="flex:1" />
-    </div>
+    <input id="searchInput" type="text" placeholder="بحث برقم الفاتورة أو اسم العميل..." oninput="renderSaved()" />
     <div id="savedList"></div>
   </div>
 
-  <div class="modal-bg" id="backupModal">
-    <div class="modal">
-      <h3>النسخ الاحتياطي والاستعادة</h3>
-      <div class="modal-row">
-        <input id="backupEmail" type="email" placeholder="إيميل النسخ الاحتياطي" />
-        <button class="btn-primary" onclick="sendEmailBackup()">إرسال نسخة عبر الإيميل</button>
-        <button onclick="downloadBackup()">تحميل ملف النسخة (JSON)</button>
-        <label style="font-size:12px;">استعادة من ملف JSON:
-          <input type="file" accept=".json" onchange="restoreBackup(event)" />
-        </label>
-        <button onclick="closeBackup()">إغلاق</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'elshemy_group_invoices_v1';
-    const EMAIL_KEY = 'elshemy_group_backup_email';
-    let printSize = 'a4';
+    const STORAGE_KEY = 'elshemy_invoices_v2';
     let invoices = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const tbody = document.getElementById('itemsBody');
 
-    const rowsEl = document.getElementById('rows');
-    function addRow(item = '', qty = '', price = '') {
-      if (rowsEl.children.length >= 25) return;
-      const idx = rowsEl.children.length + 1;
+    function addRow(data = {}) {
+      if (tbody.rows.length >= 25) return;
+      const idx = tbody.rows.length + 1;
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>${idx}</td>
-        <td class="item-col"><input class="item" value="${esc(item)}" onkeydown="handleEnter(event,this)" /></td>
-        <td><input class="qty" type="number" step="any" value="${qty}" oninput="calc()" onkeydown="handleEnter(event,this)" /></td>
-        <td><input class="price" type="number" step="any" value="${price}" oninput="calc()" onkeydown="handleEnter(event,this)" /></td>
-        <td class="line-total">0</td>
+        <td class="col-no">${idx}</td>
+        <td class="col-item"><input type="text" class="item" value="${data.item || ''}" onkeydown="handleEnter(event, this)" /></td>
+        <td class="col-qty"><input type="number" step="any" class="qty" value="${data.qty ?? ''}" oninput="calc()" onkeydown="handleEnter(event, this)" /></td>
+        <td class="col-price"><input type="number" step="any" class="price" value="${data.price ?? ''}" oninput="calc()" onkeydown="handleEnter(event, this)" /></td>
+        <td class="col-total row-total">0</td>
       `;
-      rowsEl.appendChild(tr);
+      tbody.appendChild(tr);
       calc();
     }
-    function handleEnter(e, el) {
+
+    function handleEnter(e, input) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        addRow();
-        const next = rowsEl.lastElementChild?.querySelector('.item');
-        if (next) next.focus();
+        const tr = input.closest('tr');
+        if (tr.rowIndex === tbody.rows.length) addRow();
+        const nextRow = tbody.rows[tr.rowIndex];
+        if (nextRow) nextRow.querySelector('.item').focus();
       }
     }
+
     function fillTo25() {
-      while (rowsEl.children.length < 25) addRow();
+      while (tbody.rows.length < 25) addRow();
     }
+
     function calc() {
-      let sum = 0;
-      [...rowsEl.children].forEach((tr, i) => {
-        tr.children[0].textContent = i + 1;
+      let grand = 0;
+      [...tbody.rows].forEach(tr => {
         const q = parseFloat(tr.querySelector('.qty').value) || 0;
         const p = parseFloat(tr.querySelector('.price').value) || 0;
-        const t = q * p;
-        tr.querySelector('.line-total').textContent = t ? fmt(t) : '';
-        sum += t;
+        const total = q * p;
+        tr.querySelector('.row-total').textContent = total ? total.toLocaleString('ar-EG') : '0';
+        grand += total;
       });
-      document.getElementById('grandTotal').textContent = fmt(sum);
+      document.getElementById('grandTotal').textContent = grand.toLocaleString('ar-EG');
     }
-    function fmt(n) {
-      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+    function newInvoice() {
+      document.getElementById('invoiceNo').value = '';
+      document.getElementById('customerName').value = '';
+      tbody.innerHTML = '';
+      for (let i = 0; i < 5; i++) addRow();
     }
-    function esc(s) {
-      return String(s).replace(/"/g, '&quot;');
-    }
-    function setSize(size) {
-      printSize = size;
-      const sheet = document.getElementById('sheet');
-      sheet.classList.toggle('a5', size === 'a5');
-      let styleTag = document.getElementById('pageSizeStyle');
-      if (!styleTag) {
-        styleTag = document.createElement('style');
-        styleTag.id = 'pageSizeStyle';
-        document.head.appendChild(styleTag);
-      }
-      styleTag.textContent = `@media print { @page { size: ${size.toUpperCase()} portrait; margin: 8mm; } }`;
-    }
-    function getCurrentData() {
-      const items = [...rowsEl.children].map(tr => ({
+
+    function getCurrentInvoice() {
+      const rows = [...tbody.rows].map(tr => ({
         item: tr.querySelector('.item').value.trim(),
         qty: tr.querySelector('.qty').value,
         price: tr.querySelector('.price').value
       })).filter(r => r.item || r.qty || r.price);
       return {
-        id: document.getElementById('invNo').value.trim() || String(Date.now()),
-        invNo: document.getElementById('invNo').value.trim(),
-        custName: document.getElementById('custName').value.trim(),
-        items,
-        date: new Date().toISOString().slice(0, 10)
+        id: Date.now(),
+        no: document.getElementById('invoiceNo').value.trim(),
+        customer: document.getElementById('customerName').value.trim(),
+        total: document.getElementById('grandTotal').textContent,
+        rows
       };
     }
+
     function saveInvoice() {
-      const data = getCurrentData();
-      if (!data.invNo && !data.custName && !data.items.length) return alert('اكتب بيانات الفاتورة أولاً');
-      const idx = invoices.findIndex(x => x.invNo && x.invNo === data.invNo);
-      if (idx >= 0) invoices[idx] = data;
-      else invoices.unshift(data);
+      const inv = getCurrentInvoice();
+      if (!inv.no && !inv.customer && !inv.rows.length) return alert('اكتب بيانات الفاتورة أولاً');
+      invoices.unshift(inv);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices));
       renderSaved();
       alert('تم حفظ الفاتورة');
     }
-    function loadInvoice(i) {
-      const inv = invoices[i];
+
+    function loadInvoice(id) {
+      const inv = invoices.find(x => x.id === id);
       if (!inv) return;
-      document.getElementById('invNo').value = inv.invNo || '';
-      document.getElementById('custName').value = inv.custName || '';
-      rowsEl.innerHTML = '';
-      (inv.items || []).forEach(r => addRow(r.item, r.qty, r.price));
-      while (rowsEl.children.length < 5) addRow();
-      calc();
+      document.getElementById('invoiceNo').value = inv.no || '';
+      document.getElementById('customerName').value = inv.customer || '';
+      tbody.innerHTML = '';
+      (inv.rows || []).forEach(r => addRow(r));
+      while (tbody.rows.length < 5) addRow();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function deleteInvoice(i) {
-      if (!confirm('حذف الفاتورة؟')) return;
-      invoices.splice(i, 1);
+
+    function deleteInvoice(id) {
+      invoices = invoices.filter(x => x.id !== id);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices));
       renderSaved();
     }
-    function newInvoice() {
-      document.getElementById('invNo').value = '';
-      document.getElementById('custName').value = '';
-      rowsEl.innerHTML = '';
-      for (let i = 0; i < 5; i++) addRow();
-      calc();
-    }
+
     function renderSaved() {
-      const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
-      const box = document.getElementById('savedList');
-      const filtered = invoices.map((inv, i) => ({ inv, i }))
-        .filter(({ inv }) => !q || (inv.invNo || '').toLowerCase().includes(q) || (inv.custName || '').toLowerCase().includes(q));
-      if (!filtered.length) {
-        box.innerHTML = '<div style="color:#666;font-size:13px;">لا توجد فواتير محفوظة</div>';
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const list = invoices.filter(x =>
+        (x.no || '').toLowerCase().includes(q) || (x.customer || '').toLowerCase().includes(q)
+      );
+      const el = document.getElementById('savedList');
+      if (!list.length) {
+        el.innerHTML = '<div style="color:#6b7280;font-size:13px;">لا توجد فواتير محفوظة</div>';
         return;
       }
-      box.innerHTML = filtered.map(({ inv, i }) => `
-        <div class="saved-item">
-          <div><b>فاتورة: ${inv.invNo || '-'}</b> — ${inv.custName || 'بدون اسم'} (${inv.date || ''})</div>
-          <div style="display:flex;gap:4px;">
-            <button onclick="loadInvoice(${i})">فتح</button>
-            <button onclick="deleteInvoice(${i})">حذف</button>
-          </div>
+      el.innerHTML = list.map(x => `
+        <div class="inv-item">
+          <span><strong>#${x.no || '-'}</strong> - ${x.customer || 'بدون اسم'} (${x.total})</span>
+          <span>
+            <button class="btn-soft" onclick="loadInvoice(${x.id})">فتح</button>
+            <button class="btn-soft" onclick="deleteInvoice(${x.id})">حذف</button>
+          </span>
         </div>
       `).join('');
     }
+
+    function printSheet(mode) {
+      document.body.classList.toggle('print-a5', mode === 'a5');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-a5'), 500);
+    }
+
+    function exportPDF() {
+      const inv = getCurrentInvoice();
+      const name = `فاتورة_${inv.no || 'الشيمي_جروب'}.pdf`;
+      html2pdf().set({
+        margin: 6,
+        filename: name,
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(document.getElementById('invoiceSheet')).save();
+    }
+
     function openBackup() {
-      document.getElementById('backupEmail').value = localStorage.getItem(EMAIL_KEY) || '';
-      document.getElementById('backupModal').style.display = 'flex';
-    }
-    function closeBackup() {
-      document.getElementById('backupModal').style.display = 'none';
-    }
-    function downloadBackup() {
       const blob = new Blob([JSON.stringify(invoices, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `elshemy_invoices_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = 'elshemy_invoices_backup.json';
       a.click();
     }
-    function sendEmailBackup() {
-      const email = document.getElementById('backupEmail').value.trim();
-      localStorage.setItem(EMAIL_KEY, email);
-      downloadBackup();
-      const subject = encodeURIComponent('نسخة احتياطية فواتير الشيمي جروب');
-      const body = encodeURIComponent(`عدد الفواتير: ${invoices.length}\nيرجى إرفاق ملف النسخة الاحتياطية JSON الذي تم تحميله.`);
-      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
-    }
-    function restoreBackup(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed)) return alert('ملف غير صالح');
-          const mode = confirm('موافق = دمج مع الفواتير الحالية\nإلغاء = استبدال الكل') ? 'merge' : 'replace';
-          invoices = mode === 'merge' ? [...parsed, ...invoices] : parsed;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices));
-          renderSaved();
-          closeBackup();
-          alert('تمت الاستعادة بنجاح');
-        } catch { alert('تعذر قراءة الملف'); }
-      };
-      reader.readAsText(file);
-    }
-    async function shareWhatsAppPDF() {
-      const sheet = document.getElementById('sheet');
-      const invNo = document.getElementById('invNo').value.trim() || 'بدون_رقم';
-      const total = document.getElementById('grandTotal').textContent;
-      const filename = `الشيمي_جروب_فاتورة_${invNo}.pdf`;
-      const opt = {
-        margin: 6,
-        filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: printSize, orientation: 'portrait' }
-      };
-      const worker = html2pdf().set(opt).from(sheet);
-      const pdfBlob = await worker.outputPdf('blob');
-      const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
-      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        try {
-          await navigator.share({ title: filename, files: [pdfFile] });
-          return;
-        } catch {}
-      }
-      worker.save();
-      const msg = encodeURIComponent(`فاتورة الشيمي جروب رقم ${invNo} - الإجمالي: ${total}`);
-      window.open(`https://wa.me/?text=${msg}`, '_blank');
-    }
 
-    setSize('a4');
     newInvoice();
     renderSaved();
   </script>
